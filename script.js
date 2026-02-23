@@ -10,79 +10,88 @@ let searchHistory = [];
 let allHolidays = [];
 
 fetch("https://date.nager.at/api/v3/AvailableCountries")
-    .then(response => {
-        if (!response.ok) throw new Error("Network response not ok");
-        return response.json();
-    })
-    .then(countries => {
-        countries.forEach(country => {
-            const option = document.createElement("option");
-            option.value = country.countryCode;
-            option.textContent = country.name;
-            countryDropdown.append(option);
-        });
-    })
-    .catch(error => console.error("Error fetching countries:", error));
+  .then((response) => {
+    if (!response.ok) throw new Error("Network response not ok");
+    return response.json();
+  })
+  .then((countries) => {
+    countries.forEach((country) => {
+      const option = document.createElement("option");
+      option.value = country.countryCode;
+      option.textContent = country.name;
+      countryDropdown.append(option);
+    });
+  })
+  .catch((error) => console.error("Error fetching countries:", error));
 
 function submitForm(event) {
-    event.preventDefault();
+  event.preventDefault();
 
-    const selectedCountry = countryDropdown.value;
-    const selectedYear = yearInput.value;
+  const selectedCountry = countryDropdown.value;
+  const selectedYear = yearInput.value;
 
-    if (!selectedCountry || !selectedYear) {
-        showWelcomeScreen();
-        alert("Please select a country and enter a year.");
-        return;
-    }
-    addToHistory(selectedCountry, selectedYear);
+  if (!selectedCountry || !selectedYear) {
+    showWelcomeScreen();
+    alert("Please select a country and enter a year.");
+    return;
+  }
+  addToHistory(selectedCountry, selectedYear);
 
-    resultsDiv.innerHTML = `<p class="text-center text-indigo-500 font-semibold">Loading holidays...</p>`;
+  resultsDiv.innerHTML = `<p class="text-center text-indigo-500 font-semibold">Loading holidays...</p>`;
 
-    const apiUrl = `https://date.nager.at/api/v3/PublicHolidays/${selectedYear}/${selectedCountry}`;
+  const apiUrl = `https://date.nager.at/api/v3/PublicHolidays/${selectedYear}/${selectedCountry}`;
 
-    fetch(apiUrl)
-        .then(response => {
-            if (!response.ok) throw new Error("Network response not ok");
-            return response.json();
-        })
-        .then(data => {
-            allHolidays = data;
-            populateFilters(data);
-            displayHolidays(data);
-            
-        })
-        .catch(error => {
-            console.error("Error fetching holidays:", error);
-            resultsDiv.innerHTML = `<p class="text-red-500 font-semibold">Error fetching holidays. Try again.</p>`;
-        });
+  fetch(apiUrl)
+    .then((response) => {
+      if (!response.ok) throw new Error("Network response not ok");
+      return response.json();
+    })
+    .then((data) => {
+      allHolidays = data;
+      populateFilters(data);
+      displayHolidays(data);
+    })
+    .catch((error) => {
+      console.error("Error fetching holidays:", error);
+      resultsDiv.innerHTML = `<p class="text-red-500 font-semibold">Error fetching holidays. Try again.</p>`;
+    });
 }
 function populateFilters(holidays) {
   monthFilter.innerHTML = `<option value="">All Months</option>`;
   typeFilter.innerHTML = `<option value="">All Types</option>`;
 
   const monthNames = [
-    "January","February","March","April","May","June",
-    "July","August","September","October","November","December"
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
   ];
 
   const months = new Set();
   const types = new Set();
 
-  holidays.forEach(h => {
+  holidays.forEach((h) => {
     const month = new Date(h.date).getMonth();
     months.add(month);
-    h.types.forEach(t => types.add(t));
+    h.types.forEach((t) => types.add(t));
   });
 
-  months.forEach(m => {
+  months.forEach((m) => {
     const option = document.createElement("option");
     option.value = m;
     option.textContent = monthNames[m];
     monthFilter.appendChild(option);
   });
 
-  types.forEach(t => {
+  types.forEach((t) => {
     const option = document.createElement("option");
     option.value = t;
     option.textContent = t;
@@ -90,33 +99,34 @@ function populateFilters(holidays) {
   });
 }
 
-
 function displayHolidays(holidays) {
-    resultsDiv.innerHTML = ""; 
-    const today = new Date();  
+  resultsDiv.innerHTML = "";
+  const today = new Date();
 
-    if (!holidays || holidays.length === 0) {
-        resultsDiv.textContent = "No holidays found for the selected country and year.";
-        return;
-    }
+  if (!holidays || holidays.length === 0) {
+    resultsDiv.textContent =
+      "No holidays found for the selected country and year.";
+    return;
+  }
 
-    // Total holidays
-    const total = document.createElement("p");
-    total.textContent = `Total Holidays: ${holidays.length}`;
-    total.className = "mb-4 font-semibold text-indigo-600";
-    resultsDiv.appendChild(total);
+  // Total holidays
+  const total = document.createElement("p");
+  total.textContent = `Total Holidays: ${holidays.length}`;
+  total.className = "mb-4 font-semibold text-indigo-600";
+  resultsDiv.appendChild(total);
 
- holidays.forEach(holiday => {
+  holidays.forEach((holiday) => {
     const card = document.createElement("div");
 
     const holidayDate = new Date(holiday.date);
     const isUpcoming = holidayDate >= today;
 
-    card.className =
-      `mb-4 p-4 border rounded-lg shadow-sm transition 
+    card.className = `mb-4 p-4 border rounded-lg shadow-sm transition 
        ${isUpcoming ? "border-green-500 bg-green-50" : "bg-gray-50"}`;
 
-    const dayOfWeek = holidayDate.toLocaleDateString("en-US", { weekday: "long" });
+    const dayOfWeek = holidayDate.toLocaleDateString("en-US", {
+      weekday: "long",
+    });
 
     card.innerHTML = `
       <p class="font-bold text-lg">${holiday.name}</p>
@@ -132,15 +142,13 @@ function applyFilters() {
   let filtered = [...allHolidays];
 
   if (monthFilter.value !== "") {
-    filtered = filtered.filter(h =>
-      new Date(h.date).getMonth() == monthFilter.value
+    filtered = filtered.filter(
+      (h) => new Date(h.date).getMonth() == monthFilter.value,
     );
   }
 
   if (typeFilter.value !== "") {
-    filtered = filtered.filter(h =>
-      h.types.includes(typeFilter.value)
-    );
+    filtered = filtered.filter((h) => h.types.includes(typeFilter.value));
   }
 
   displayHolidays(filtered);
@@ -150,32 +158,32 @@ monthFilter.addEventListener("change", applyFilters);
 typeFilter.addEventListener("change", applyFilters);
 
 function addToHistory(country, year) {
-    const key = `${country}-${year}`;
-    if (!searchHistory.includes(key)) {
-        searchHistory.push(key);
-        renderHistory();
-    }
+  const key = `${country}-${year}`;
+  if (!searchHistory.includes(key)) {
+    searchHistory.push(key);
+    renderHistory();
+  }
 }
 function renderHistory() {
-    historyButtonsDiv.innerHTML = "";
-    searchHistory.forEach(item => {
-        const [country, year] = item.split("-");
-        const button = document.createElement("button");
-        button.className = "px-3 py-1 bg-indigo-500 text-white rounded hover:bg-indigo-600 transition text-sm";
-        button.textContent = `${country} - ${year}`;
+  historyButtonsDiv.innerHTML = "";
+  searchHistory.forEach((item) => {
+    const [country, year] = item.split("-");
+    const button = document.createElement("button");
+    button.className =
+      "px-3 py-1 bg-indigo-500 text-white rounded hover:bg-indigo-600 transition text-sm";
+    button.textContent = `${country} - ${year}`;
 
-        button.addEventListener("click", () => {
-            countryDropdown.value = country;
-            yearInput.value = year;
-            submitForm({ preventDefault: () => {} });
-        });
-
-        historyButtonsDiv.appendChild(button);
+    button.addEventListener("click", () => {
+      countryDropdown.value = country;
+      yearInput.value = year;
+      submitForm({ preventDefault: () => {} });
     });
+
+    historyButtonsDiv.appendChild(button);
+  });
 }
 
 clearHistoryBtn.addEventListener("click", () => {
-
   searchHistory = [];
   renderHistory();
 
@@ -192,7 +200,6 @@ clearHistoryBtn.addEventListener("click", () => {
   showWelcomeScreen();
 });
 function exportToCSV() {
-
   if (!allHolidays || allHolidays.length === 0) {
     alert("No holidays available to export.");
     return;
@@ -200,17 +207,17 @@ function exportToCSV() {
 
   const headers = ["Name", "Local Name", "Date", "Types"];
 
-  const rows = allHolidays.map(h => [
+  const rows = allHolidays.map((h) => [
     h.name,
     h.localName,
     h.date,
-    h.types.join(" | ")
+    h.types.join(" | "),
   ]);
 
   let csv = headers.join(",") + "\n";
 
-  rows.forEach(row => {
-    csv += row.map(value => `"${value}"`).join(",") + "\n";
+  rows.forEach((row) => {
+    csv += row.map((value) => `"${value}"`).join(",") + "\n";
   });
 
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -242,7 +249,6 @@ function showWelcomeScreen() {
     </div>
   `;
 }
-
 
 document.getElementById("holidayForm").addEventListener("submit", submitForm);
 showWelcomeScreen();
