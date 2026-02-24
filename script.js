@@ -109,7 +109,6 @@ function displayHolidays(holidays) {
     return;
   }
 
-  // Total holidays
   const total = document.createElement("p");
   total.textContent = `Total Holidays: ${holidays.length}`;
   total.className = "mb-4 font-semibold text-indigo-600";
